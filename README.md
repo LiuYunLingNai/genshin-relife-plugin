@@ -33,7 +33,8 @@ cd ./plugins/genshin-relife-plugin && git pull
 | `绝区零转生` / `#绝区零转生` / `%转生` / `#绝区转生` / `#zzz转生` | 所有人 | 随机转生为一名绝区零代理人 |
 | `#转生设置` | 主人 | 查看当前冷却时间、卡片主题、数据源模式及已检测到的插件数据源 |
 | `#转生间隔 60` / `#转生CD 0` | 主人 | 设置冷却时间（分钟，设为 `0` 关闭冷却；三个游戏独立计算 CD） |
-| `#转生主题 亮色` / `#转生主题 暗色` | 主人 | 切换卡片主题（`vibrant` 流光幻彩 / `dark` 暗夜流光） |
+| `#转生主题 自动` / `亮色` / `暗色` | 主人 | 切换卡片主题（`auto` 按时间自动切换 / `vibrant` 流光幻彩 / `dark` 暗夜流光） |
+| `#转生夜间时段 19-7` | 主人 | 设置自动切换的夜间暗色时段（24 小时制，默认 `19:00-07:00`） |
 
 ## 多插件自动适配说明
 
@@ -47,7 +48,8 @@ cd ./plugins/genshin-relife-plugin && git pull
 
 - 可在 **锅巴面板（Guoba-Plugin）** 或 `config/config.yaml` 中配置：
   - `relifeCD`：普通用户单游戏转生冷却时间（默认 `120` 分钟，主人不受限制）
-  - `theme`：`vibrant`（默认，流光幻彩亮色风，大字号缩略图直读）、`dark`（暗夜流光深色风）
+  - `theme`：`auto`（默认，按时间自动切换白天亮色/夜间暗色）、`vibrant`（始终流光幻彩）、`dark`（始终暗夜流光）
+  - `darkStartHour` / `darkEndHour`：自动模式的夜间暗色起止小时（默认 `19` 到次日 `7`）
   - `dataSource`：`auto`（自动优先 `Mys-plugin`）、`separate`（优先独立插件 `miao-plugin` / `ZZZ-Plugin`）、`mys`（仅用 `Mys-plugin`）
 - 规则优先级为 `1000`（高于 `flower-plugin` 的 `1680`），与 `flower-plugin` 共存时会自动优先由本插件接管。
 

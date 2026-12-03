@@ -31,14 +31,39 @@ export function supportGuoba () {
         {
           field: 'theme',
           label: '卡片主题风格',
-          bottomHelpMessage: 'vibrant：流光幻彩亮色风（默认推荐）；dark：暗夜流光深色风',
+          bottomHelpMessage: 'auto：按时间自动切换（白天流光幻彩，夜间暗夜流光）；也可固定为亮色或暗色',
           component: 'Select',
           required: true,
           componentProps: {
             options: [
-              { label: '流光幻彩（明亮华丽，默认）', value: 'vibrant' },
-              { label: '暗夜流光（深色磨砂）', value: 'dark' }
+              { label: '按时间自动切换（白天亮色 / 夜间暗色，默认）', value: 'auto' },
+              { label: '流光幻彩（始终亮色）', value: 'vibrant' },
+              { label: '暗夜流光（始终暗色）', value: 'dark' }
             ]
+          }
+        },
+        {
+          field: 'darkStartHour',
+          label: '夜间暗色开始时间（时）',
+          bottomHelpMessage: '仅在主题为「按时间自动切换」时生效，24 小时制（0-23），默认 19 点',
+          component: 'InputNumber',
+          required: true,
+          componentProps: {
+            min: 0,
+            max: 23,
+            placeholder: '默认 19'
+          }
+        },
+        {
+          field: 'darkEndHour',
+          label: '夜间暗色结束时间（时）',
+          bottomHelpMessage: '仅在主题为「按时间自动切换」时生效，24 小时制（0-23），默认次日 7 点',
+          component: 'InputNumber',
+          required: true,
+          componentProps: {
+            min: 0,
+            max: 23,
+            placeholder: '默认 7'
           }
         },
         {
@@ -63,6 +88,8 @@ export function supportGuoba () {
         setConfig({
           relifeCD: data.relifeCD,
           theme: data.theme,
+          darkStartHour: data.darkStartHour,
+          darkEndHour: data.darkEndHour,
           dataSource: data.dataSource
         })
         return Result.ok({}, '保存成功~')

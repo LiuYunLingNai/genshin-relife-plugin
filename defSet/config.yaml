@@ -3,9 +3,14 @@
 relifeCD: 120
 
 # 卡片主题风格：
-# vibrant - 流光幻彩（明亮华丽，默认推荐）
-# dark    - 暗夜流光（深色磨砂）
-theme: vibrant
+# auto    - 按时间自动切换（白天流光幻彩，夜间暗夜流光；默认）
+# vibrant - 始终使用流光幻彩（亮色）
+# dark    - 始终使用暗夜流光（暗色）
+theme: auto
+
+# 自动切换时的夜间时段（24小时制，0-23；支持跨夜如 19 点到次日 7 点）
+darkStartHour: 19
+darkEndHour: 7
 
 # 数据源优先级模式：
 # auto     - 自动探测（优先 Mys-plugin，缺失时回落 miao-plugin / ZZZ-Plugin）

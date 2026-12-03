@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url'
 import YAML from 'yaml'
 import plugin from '../../../lib/plugins/plugin.js'
 import puppeteer from '../../../lib/puppeteer/puppeteer.js'
-import { getConfig, setConfig, pluginResources, pluginName } from '../model/config.js'
+import { getConfig, setConfig, resolveActiveTheme, pluginResources, pluginName } from '../model/config.js'
 import {
   getCharacterPool,
   getCharacterData,
@@ -189,8 +189,12 @@ export class GenshinRelife extends plugin {
           fnc: 'setCD'
         },
         {
-          reg: '^#*(原神|星铁|绝区零)?转生(设置)?主题\\s*(亮色|幻彩|浅色|vibrant|暗色|深色|dark)$',
+          reg: '^#*(原神|星铁|绝区零)?转生(设置)?主题\\s*(自动|定时|auto|亮色|幻彩|浅色|vibrant|暗色|深色|dark)$',
           fnc: 'setTheme'
+        },
+        {
+          reg: '^#*(原神|星铁|绝区零)?转生(设置)?夜间(时段|时间)\\s*(\\d{1,2})(?::\\d{2})?\\s*[-~到至\\s]+\\s*(\\d{1,2})(?::\\d{2})?$',
+          fnc: 'setNightHours'
         },
         {
           reg: '^#*(原神|星铁|绝区零)?转生设置$',
@@ -274,7 +278,7 @@ export class GenshinRelife extends plugin {
 
     const payload = buildRenderPayload({
       game,
-      themeMode: cfg.theme,
+      themeMode: resolveActiveTheme(cfg),
       charData,
       chosenName,
       identities,
@@ -314,9 +318,35 @@ export class GenshinRelife extends plugin {
 
   async setTheme (e) {
     if (!e.isMaster) return false
-    const isDark = /(暗色|深色|dark)$/i.test(e.msg.trim())
-    const next = setConfig({ theme: isDark ? 'dark' : 'vibrant' })
-    await e.reply(`已切换转生卡片主题为：${next.theme === 'dark' ? '暗夜流光（dark）' : '流光幻彩（vibrant）'}`)
+    const msg = e.msg.trim()
+    let theme = 'vibrant'
+    if (/(自动|定时|auto)$/i.test(msg)) theme = 'auto'
+    else if (/(暗色|深色|dark)$/i.test(msg)) theme = 'dark'
+
+    const next = setConfig({ theme })
+    const pad = h => String(h).padStart(2, '0')
+    const labelMap = {
+      auto: `自动按时间切换（${pad(next.darkStartHour)}:00-${pad(next.darkEndHour)}:00 暗色，其余亮色）`,
+      vibrant: '流光幻彩（vibrant）',
+      dark: '暗夜流光（dark）'
+    }
+    await e.reply(`已切换转生卡片主题为：${labelMap[next.theme]}`)
+    return true
+  }
+
+  async setNightHours (e) {
+    if (!e.isMaster) return false
+    const match = e.msg.match(/(\d{1,2})(?::\d{2})?\s*[-~到至\s]+\s*(\d{1,2})(?::\d{2})?$/)
+    if (!match) return false
+    const start = Number(match[1])
+    const end = Number(match[2])
+    if (start < 0 || start > 23 || end < 0 || end > 23) {
+      await e.reply('小时范围需在 0 到 23 之间，例如：#转生夜间时段 19-7')
+      return true
+    }
+    const next = setConfig({ darkStartHour: start, darkEndHour: end, theme: 'auto' })
+    const pad = h => String(h).padStart(2, '0')
+    await e.reply(`已开启按时间自动切换主题：${pad(next.darkStartHour)}:00 至 ${pad(next.darkEndHour)}:00 使用暗夜流光，其余时段使用流光幻彩。`)
     return true
   }
 
@@ -324,7 +354,12 @@ export class GenshinRelife extends plugin {
     if (!e.isMaster) return false
     const cfg = getConfig()
     const desc = cfg.relifeCD === 0 ? '无冷却' : `${cfg.relifeCD} 分钟（各游戏独立计算）`
-    const themeLabel = cfg.theme === 'dark' ? '暗夜流光（dark）' : '流光幻彩（vibrant）'
+    const pad = h => String(h).padStart(2, '0')
+    const active = resolveActiveTheme(cfg)
+    const activeLabel = active === 'dark' ? '暗夜流光' : '流光幻彩'
+    const themeLabel = cfg.theme === 'auto'
+      ? `自动切换（${pad(cfg.darkStartHour)}:00-${pad(cfg.darkEndHour)}:00 暗色，当前：${activeLabel}）`
+      : (cfg.theme === 'dark' ? '暗夜流光（dark）' : '流光幻彩（vibrant）')
     const sources = await detectDataSources()
     const fmt = list => list.length ? list.join(' → ') : '未检测到可用插件'
     await e.reply(
@@ -336,7 +371,7 @@ export class GenshinRelife extends plugin {
       `- 星铁：${fmt(sources.sr)}\n` +
       `- 绝区零：${fmt(sources.zzz)}\n` +
       '支持指令：#转生（原神）/ #星铁转生 / #绝区零转生\n' +
-      '修改设置：#转生间隔 120 | #转生主题 亮色/暗色'
+      '修改设置：#转生间隔 120 | #转生主题 自动/亮色/暗色 | #转生夜间时段 19-7'
     )
     return true
   }

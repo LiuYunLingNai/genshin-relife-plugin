@@ -16,8 +16,16 @@ const cdMap = new Map()
 
 const identityPath = path.join(pluginResources, 'yaml', 'identity.yaml')
 const colorPath = path.join(pluginResources, 'yaml', 'color.yaml')
-const tplFile = path.join(pluginResources, 'html', 'relife', 'relife.html')
-const cssUrl = pathToFileURL(path.join(pluginResources, 'html', 'relife', 'relife.css')).href
+const LAYOUT_FILES = {
+  vertical: {
+    tplFile: path.join(pluginResources, 'html', 'relife', 'relife.html'),
+    cssUrl: pathToFileURL(path.join(pluginResources, 'html', 'relife', 'relife.css')).href
+  },
+  horizontal: {
+    tplFile: path.join(pluginResources, 'html', 'relife', 'relife-horizontal.html'),
+    cssUrl: pathToFileURL(path.join(pluginResources, 'html', 'relife', 'relife-horizontal.css')).href
+  }
+}
 
 const GAME_META = {
   gs: {
@@ -92,9 +100,11 @@ function resolvePalette (colorData, charData) {
   return { ...DEFAULT_THEME, ...(raw || {}) }
 }
 
-function buildRenderPayload ({ game, themeMode, charData, chosenName, identities, colorData, nickname, userKey, userIcon }) {
+function buildRenderPayload ({ game, themeMode, layoutMode, charData, chosenName, identities, colorData, nickname, userKey, userIcon }) {
   const meta = GAME_META[game]
   const palette = resolvePalette(colorData, charData)
+  const layoutKey = layoutMode === 'horizontal' ? 'horizontal' : 'vertical'
+  const { tplFile, cssUrl } = LAYOUT_FILES[layoutKey]
 
   let subtitle = ''
   let tags = []
@@ -136,7 +146,7 @@ function buildRenderPayload ({ game, themeMode, charData, chosenName, identities
 
   return {
     tplFile,
-    saveId: `relife_${game}_${safeSaveId}`,
+    saveId: `relife_${game}_${layoutKey}_${safeSaveId}`,
     imgType: 'png',
     cssUrl,
     game,
@@ -195,6 +205,10 @@ export class GenshinRelife extends plugin {
         {
           reg: '^#*(原神|星铁|绝区零)?转生(设置)?夜间(时段|时间)\\s*(\\d{1,2})(?::\\d{2})?\\s*[-~到至\\s]+\\s*(\\d{1,2})(?::\\d{2})?$',
           fnc: 'setNightHours'
+        },
+        {
+          reg: '^#*(原神|星铁|绝区零)?转生(设置)?布局\\s*(竖向|竖版|vertical|横向|横版|horizontal)$',
+          fnc: 'setLayout'
         },
         {
           reg: '^#*(原神|星铁|绝区零)?转生设置$',
@@ -279,6 +293,7 @@ export class GenshinRelife extends plugin {
     const payload = buildRenderPayload({
       game,
       themeMode: resolveActiveTheme(cfg),
+      layoutMode: cfg.layout,
       charData,
       chosenName,
       identities,
@@ -350,6 +365,16 @@ export class GenshinRelife extends plugin {
     return true
   }
 
+  async setLayout (e) {
+    if (!e.isMaster) return false
+    const isHorizontal = /(横向|横版|horizontal)$/i.test(e.msg.trim())
+    const next = setConfig({ layout: isHorizontal ? 'horizontal' : 'vertical' })
+    await e.reply(
+      `已切换转生卡片布局为：${next.layout === 'horizontal' ? '横向宽幅（horizontal）' : '竖向海报（vertical）'}`
+    )
+    return true
+  }
+
   async viewConfig (e) {
     if (!e.isMaster) return false
     const cfg = getConfig()
@@ -360,10 +385,12 @@ export class GenshinRelife extends plugin {
     const themeLabel = cfg.theme === 'auto'
       ? `自动切换（${pad(cfg.darkStartHour)}:00-${pad(cfg.darkEndHour)}:00 暗色，当前：${activeLabel}）`
       : (cfg.theme === 'dark' ? '暗夜流光（dark）' : '流光幻彩（vibrant）')
+    const layoutLabel = cfg.layout === 'horizontal' ? '横向宽幅（horizontal）' : '竖向海报（vertical）'
     const sources = await detectDataSources()
     const fmt = list => list.length ? list.join(' → ') : '未检测到可用插件'
     await e.reply(
       `当前转生冷却时间：${desc}\n` +
+      `当前卡片布局：${layoutLabel}\n` +
       `当前卡片主题：${themeLabel}\n` +
       `数据源模式：${cfg.dataSource}\n` +
       `已检测到数据源：\n` +
@@ -371,7 +398,7 @@ export class GenshinRelife extends plugin {
       `- 星铁：${fmt(sources.sr)}\n` +
       `- 绝区零：${fmt(sources.zzz)}\n` +
       '支持指令：#转生（原神）/ #星铁转生 / #绝区零转生\n' +
-      '修改设置：#转生间隔 120 | #转生主题 自动/亮色/暗色 | #转生夜间时段 19-7'
+      '修改设置：#转生间隔 120 | #转生布局 竖向/横向 | #转生主题 自动/亮色/暗色 | #转生夜间时段 19-7'
     )
     return true
   }

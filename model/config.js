@@ -13,6 +13,7 @@ const userConfigDir = path.join(pluginRoot, 'config')
 const userConfigPath = path.join(userConfigDir, 'config.yaml')
 const VALID_SOURCES = new Set(['auto', 'separate', 'mys'])
 const VALID_THEMES = new Set(['auto', 'vibrant', 'dark'])
+const VALID_LAYOUTS = new Set(['vertical', 'horizontal'])
 
 function readYamlSafe (filePath) {
   if (!fs.existsSync(filePath)) return {}
@@ -36,9 +37,10 @@ function normalizeConfig (raw = {}) {
   const relifeCD = Number.isFinite(cd) && cd >= 0 ? Math.min(1440, Math.floor(cd)) : 120
   const dataSource = VALID_SOURCES.has(raw.dataSource) ? raw.dataSource : 'auto'
   const theme = VALID_THEMES.has(raw.theme) ? raw.theme : 'auto'
+  const layout = VALID_LAYOUTS.has(raw.layout) ? raw.layout : 'vertical'
   const darkStartHour = clampHour(raw.darkStartHour, 19)
   const darkEndHour = clampHour(raw.darkEndHour, 7)
-  return { ...raw, relifeCD, dataSource, theme, darkStartHour, darkEndHour }
+  return { ...raw, relifeCD, dataSource, theme, layout, darkStartHour, darkEndHour }
 }
 
 /**

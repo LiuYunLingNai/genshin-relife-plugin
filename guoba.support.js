@@ -29,6 +29,19 @@ export function supportGuoba () {
           }
         },
         {
+          field: 'layout',
+          label: '卡片排版布局',
+          bottomHelpMessage: 'vertical：竖向海报（960×1440，默认，聊天缩略图大字清晰）；horizontal：横向宽幅（1600×800）',
+          component: 'Select',
+          required: true,
+          componentProps: {
+            options: [
+              { label: '竖向海报（960×1440，默认）', value: 'vertical' },
+              { label: '横向宽幅（1600×800）', value: 'horizontal' }
+            ]
+          }
+        },
+        {
           field: 'theme',
           label: '卡片主题风格',
           bottomHelpMessage: 'auto：按时间自动切换（白天流光幻彩，夜间暗夜流光）；也可固定为亮色或暗色',
@@ -87,6 +100,7 @@ export function supportGuoba () {
       setConfigData (data, { Result }) {
         setConfig({
           relifeCD: data.relifeCD,
+          layout: data.layout,
           theme: data.theme,
           darkStartHour: data.darkStartHour,
           darkEndHour: data.darkEndHour,

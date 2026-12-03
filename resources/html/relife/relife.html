@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta http-equiv="content-type" content="text/html;charset=utf-8" />
+  <link rel="shortcut icon" href="#" />
+  <link rel="stylesheet" type="text/css" href="{{cssUrl}}" />
+  <title>转生</title>
+</head>
+
+<body>
+  <div
+    class="card card-{{game}}"
+    id="container"
+    style="
+      --accent: {{theme.accent}};
+      --soft: {{theme.soft}};
+      --glow: {{theme.glow}};
+      --tint: {{theme.tint}};
+    "
+  >
+    <!-- 背景层：柔焦底图 + 氛围光 + 游戏专属纹理 -->
+    <div class="bg-card" style="background-image: url('{{cardUrl}}')"></div>
+    <div class="bg-scrim"></div>
+    <div class="bg-texture"></div>
+    <div class="bg-glow"></div>
+
+    <!-- 右侧角色立绘 -->
+    <div class="character-stage">
+      <img class="character-splash" src="{{splashUrl}}" />
+    </div>
+
+    <!-- 左侧阅读护底渐变，保证超宽立绘不干扰文字 -->
+    <div class="left-vignette"></div>
+
+    <!-- 精致内框装饰 -->
+    <div class="inner-frame">
+      <span class="corner tl"></span>
+      <span class="corner tr"></span>
+      <span class="corner bl"></span>
+      <span class="corner br"></span>
+    </div>
+
+    <!-- 左侧主体信息栏 -->
+    <div class="content">
+      <!-- 顶部用户胶囊 -->
+      <div class="user-pill">
+        {{if userIcon}}
+        <img class="user-avatar" src="{{userIcon}}" />
+        {{/if}}
+        <div class="user-meta">
+          <div class="user-name">{{nickname}}</div>
+          <div class="user-id">{{if userId}}ID · {{userId}}{{else}}TRAVELER{{/if}}</div>
+        </div>
+      </div>
+
+      <!-- 核心转生结果 -->
+      <div class="hero">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span>恭喜你转生成了</span>
+          <span class="eyebrow-en">{{eyebrowEn}}</span>
+        </div>
+        <h1 class="char-name{{if isExtraLongName}} char-name-xl{{else if isLongName}} char-name-long{{/if}}">{{name}}</h1>
+        <div class="sub-row">
+          {{if rankType === 'agent'}}
+          <span class="agent-rank agent-rank-{{agentRank}}">{{agentRank}} 级代理人</span>
+          {{else}}
+          <span class="stars">{{stars}}</span>
+          {{/if}}
+          <span class="title-text">{{subtitle}}</span>
+        </div>
+      </div>
+
+      <!-- 属性标签栏 -->
+      <div class="tags">
+        {{each tags tag}}
+        <div class="tag{{if tag.primary}} tag-elem{{/if}}">
+          <span class="tag-k">{{tag.k}}</span>
+          <span class="tag-v">{{tag.v}}</span>
+        </div>
+        {{/each}}
+      </div>
+
+      <!-- 细分割线 -->
+      <div class="divider">
+        <span class="divider-line"></span>
+        <span class="divider-diamond"></span>
+        <span class="divider-line divider-line-short"></span>
+      </div>
+
+      <!-- 身份 / 档案玻璃卡片 -->
+      <div class="identity-box">
+        <div class="identity-label">{{descLabel}}</div>
+        <p class="identity-text{{if isExtraLongDesc}} identity-text-xl{{else if isLongDesc}} identity-text-long{{/if}}">{{descText}}</p>
+      </div>
+
+      <!-- 底部柔和落款 -->
+      <div class="footer">{{footer}}</div>
+    </div>
+  </div>
+</body>
+
+</html>

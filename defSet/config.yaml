@@ -1,0 +1,9 @@
+# 米游三游转生插件默认配置
+# 转生冷却时间（单位：分钟；设为 0 表示不限制冷却；原神/星铁/绝区零独立计算）
+relifeCD: 120
+
+# 数据源优先级模式：
+# auto     - 自动探测（优先 Mys-plugin，缺失时回落 miao-plugin / ZZZ-Plugin）
+# separate - 优先独立插件（原神/星铁优先 miao-plugin，绝区零优先 ZZZ-Plugin，缺失时回落 Mys-plugin）
+# mys      - 仅使用 Mys-plugin
+dataSource: auto

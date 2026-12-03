@@ -1,0 +1,81 @@
+# 原神 / 星铁 / 绝区零 通用元素配色
+火:
+  accent: "#FF7B5C"
+  soft: "#FFD4C7"
+  glow: "rgba(255, 110, 74, 0.34)"
+  tint: "rgba(44, 18, 16, 0.86)"
+水:
+  accent: "#4EC3FF"
+  soft: "#C7EEFF"
+  glow: "rgba(62, 180, 255, 0.34)"
+  tint: "rgba(13, 28, 46, 0.86)"
+风:
+  accent: "#5CE1B8"
+  soft: "#C8F7E8"
+  glow: "rgba(76, 224, 178, 0.32)"
+  tint: "rgba(13, 36, 33, 0.86)"
+雷:
+  accent: "#C688FF"
+  soft: "#EAD6FF"
+  glow: "rgba(186, 118, 255, 0.34)"
+  tint: "rgba(28, 17, 46, 0.86)"
+电:
+  accent: "#55B8FF"
+  soft: "#CFEAFF"
+  glow: "rgba(78, 178, 255, 0.36)"
+  tint: "rgba(12, 24, 42, 0.88)"
+草:
+  accent: "#90E052"
+  soft: "#DBF7C3"
+  glow: "rgba(132, 218, 68, 0.32)"
+  tint: "rgba(19, 36, 17, 0.86)"
+冰:
+  accent: "#7AE4FF"
+  soft: "#D6F7FF"
+  glow: "rgba(110, 224, 255, 0.34)"
+  tint: "rgba(13, 32, 44, 0.86)"
+烈霜:
+  accent: "#6CE8FF"
+  soft: "#D4F9FF"
+  glow: "rgba(86, 226, 255, 0.38)"
+  tint: "rgba(10, 28, 42, 0.88)"
+岩:
+  accent: "#F5C451"
+  soft: "#FCE9B8"
+  glow: "rgba(245, 194, 72, 0.34)"
+  tint: "rgba(38, 29, 14, 0.86)"
+物理:
+  accent: "#F2B65A"
+  soft: "#FCE6C0"
+  glow: "rgba(242, 182, 90, 0.32)"
+  tint: "rgba(34, 26, 18, 0.88)"
+量子:
+  accent: "#8C8BFF"
+  soft: "#DBD9FF"
+  glow: "rgba(128, 126, 255, 0.36)"
+  tint: "rgba(19, 18, 46, 0.88)"
+虚数:
+  accent: "#F7D154"
+  soft: "#FFF0B8"
+  glow: "rgba(247, 209, 84, 0.34)"
+  tint: "rgba(38, 32, 14, 0.88)"
+以太:
+  accent: "#F062A6"
+  soft: "#FFD0E6"
+  glow: "rgba(240, 98, 166, 0.36)"
+  tint: "rgba(40, 14, 30, 0.88)"
+玄墨:
+  accent: "#F2C464"
+  soft: "#FCE8BC"
+  glow: "rgba(242, 196, 100, 0.34)"
+  tint: "rgba(28, 24, 16, 0.88)"
+凛刃:
+  accent: "#E8B974"
+  soft: "#FCE9C7"
+  glow: "rgba(232, 185, 116, 0.34)"
+  tint: "rgba(32, 24, 16, 0.88)"
+流明:
+  accent: "#FFE082"
+  soft: "#FFF4CC"
+  glow: "rgba(255, 224, 130, 0.36)"
+  tint: "rgba(34, 30, 14, 0.88)"

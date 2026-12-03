@@ -23,24 +23,35 @@ const GAME_META = {
   gs: {
     cnName: '原神',
     enName: 'GENSHIN IMPACT',
+    worldMark: 'TEYVAT',
     descLabel: '人物身份',
     footerPrefix: 'Yunzai-Bot · Genshin Relife'
   },
   sr: {
     cnName: '星铁',
     enName: 'HONKAI: STAR RAIL',
+    worldMark: 'STAR RAIL',
     descLabel: '角色档案',
     footerPrefix: 'Yunzai-Bot · Star Rail Relife'
   },
   zzz: {
     cnName: '绝区零',
     enName: 'ZENLESS ZONE ZERO',
+    worldMark: 'ERIDU',
     descLabel: '代理人档案',
     footerPrefix: 'Yunzai-Bot · ZZZ Relife'
   }
 }
 
 const DEFAULT_THEME = {
+  c1: '#0A8CC4',
+  c2: 'rgba(56, 189, 248, 0.36)',
+  c3: '#2AD4C8',
+  ink: '#0F2A3D',
+  tagBg: 'rgba(10, 140, 196, 0.14)',
+  ribbon: 'rgba(120, 236, 245, 0.36)',
+  mesh: 'linear-gradient(125deg, rgba(224, 248, 255, 0.92) 0%, rgba(228, 252, 248, 0.82) 40%, rgba(196, 238, 255, 0.52) 72%, rgba(168, 224, 250, 0.32) 100%)',
+  watermark: 'RELIFE',
   accent: '#7AE4FF',
   soft: '#D6F7FF',
   glow: 'rgba(110, 224, 255, 0.32)',
@@ -51,7 +62,7 @@ function loadYaml (filePath) {
   return YAML.parse(fs.readFileSync(filePath, 'utf-8')) || {}
 }
 
-function truncateText (text, maxLen = 92) {
+function truncateText (text, maxLen = 62) {
   const str = String(text || '').trim()
   if (str.length <= maxLen) return str
   return str.slice(0, maxLen - 1).trimEnd() + '…'
@@ -73,23 +84,23 @@ async function resolveUserAvatar (e, fallbackUrl) {
   return fallbackUrl || ''
 }
 
-function resolveTheme (colorData, charData) {
+function resolvePalette (colorData, charData) {
   const raw = colorData[charData.displayElem] || colorData[charData.elemName]
   if (typeof raw === 'string') {
-    return { ...DEFAULT_THEME, accent: raw }
+    return { ...DEFAULT_THEME, c1: raw, accent: raw }
   }
   return { ...DEFAULT_THEME, ...(raw || {}) }
 }
 
-function buildRenderPayload ({ game, charData, chosenName, identities, colorData, nickname, userKey, userIcon }) {
+function buildRenderPayload ({ game, themeMode, charData, chosenName, identities, colorData, nickname, userKey, userIcon }) {
   const meta = GAME_META[game]
-  const theme = resolveTheme(colorData, charData)
+  const palette = resolvePalette(colorData, charData)
 
   let subtitle = ''
   let tags = []
   let descText = ''
   let rankType = 'stars'
-  let stars = '★'.repeat(Math.min(5, Math.max(4, charData.star || 5)))
+  const stars = '★'.repeat(Math.min(5, Math.max(4, charData.star || 5)))
   let agentRank = ''
 
   if (game === 'gs') {
@@ -99,7 +110,7 @@ function buildRenderPayload ({ game, charData, chosenName, identities, colorData
       ...(charData.weaponTypeName ? [{ k: '武器', v: charData.weaponTypeName }] : []),
       ...(charData.allegiance ? [{ k: '所属', v: charData.allegiance }] : [])
     ]
-    descText = String(identities[chosenName] || charData.desc || '提瓦特大陆的神秘旅人')
+    descText = truncateText(identities[chosenName] || charData.desc || '提瓦特大陆的神秘旅人', 60)
   } else if (game === 'sr') {
     subtitle = charData.allegiance ? `所属 · ${charData.allegiance}` : (charData.weaponTypeName ? `${charData.weaponTypeName}命途行者` : '银河旅人')
     tags = [
@@ -107,20 +118,21 @@ function buildRenderPayload ({ game, charData, chosenName, identities, colorData
       ...(charData.weaponTypeName ? [{ k: '命途', v: charData.weaponTypeName }] : []),
       ...(charData.allegiance ? [{ k: '阵营', v: charData.allegiance }] : [])
     ]
-    descText = truncateText(charData.desc || '搭乘星穹列车驶向群星的旅人', 90)
+    descText = truncateText(charData.desc || '搭乘星穹列车驶向群星的旅人', 62)
   } else {
     rankType = 'agent'
     agentRank = (charData.star || 5) >= 5 ? 'S' : 'A'
-    subtitle = charData.enName || charData.allegiance || 'NEW ERIDU AGENT'
+    subtitle = charData.enName || charData.allegiance || 'NEW ERIDU'
     tags = [
       { k: '属性', v: charData.displayElem || charData.elemName || '未知', primary: true },
       ...(charData.weaponTypeName ? [{ k: '特性', v: charData.weaponTypeName }] : []),
       ...(charData.allegiance ? [{ k: '阵营', v: charData.allegiance }] : [])
     ]
-    descText = truncateText(charData.desc || '活跃在新艾利都空洞一线的代理人', 90)
+    descText = truncateText(charData.desc || '活跃在新艾利都空洞一线的代理人', 62)
   }
 
   const safeSaveId = (userKey || 'guest').replace(/[^a-zA-Z0-9_-]/g, '_')
+  const descSizeClass = descText.length > 34 ? 'identity-text-xl' : (descText.length > 16 ? 'identity-text-long' : '')
 
   return {
     tplFile,
@@ -128,7 +140,9 @@ function buildRenderPayload ({ game, charData, chosenName, identities, colorData
     imgType: 'png',
     cssUrl,
     game,
+    themeMode: themeMode === 'dark' ? 'dark' : 'vibrant',
     eyebrowEn: meta.enName,
+    watermark: `${palette.watermark || 'RELIFE'} · ${meta.worldMark}`,
     descLabel: meta.descLabel,
     footer: `${meta.footerPrefix} · Powered by ${charData.provider || 'Mys-plugin'}`,
     name: charData.name,
@@ -140,9 +154,8 @@ function buildRenderPayload ({ game, charData, chosenName, identities, colorData
     agentRank,
     tags,
     descText,
-    isLongDesc: descText.length > 22,
-    isExtraLongDesc: descText.length > 48,
-    theme,
+    descSizeClass,
+    theme: palette,
     nickname,
     userId: userKey,
     userIcon,
@@ -155,7 +168,7 @@ export class GenshinRelife extends plugin {
   constructor () {
     super({
       name: '米游三游转生',
-      dsc: '随机转生成原神、星穹铁道或绝区零角色（适配 Mys-plugin）',
+      dsc: '随机转生成原神、星穹铁道或绝区零角色（适配 Mys-plugin / miao-plugin / ZZZ-Plugin）',
       event: 'message',
       priority: 1000,
       rule: [
@@ -174,6 +187,10 @@ export class GenshinRelife extends plugin {
         {
           reg: '^#*(原神|星铁|绝区零)?转生(设置)?(冷却|间隔|cd|CD)\\s*(\\d+)$',
           fnc: 'setCD'
+        },
+        {
+          reg: '^#*(原神|星铁|绝区零)?转生(设置)?主题\\s*(亮色|幻彩|浅色|vibrant|暗色|深色|dark)$',
+          fnc: 'setTheme'
         },
         {
           reg: '^#*(原神|星铁|绝区零)?转生设置$',
@@ -223,7 +240,7 @@ export class GenshinRelife extends plugin {
         : await getCharacterPool(game)
 
       if (!characterList.length) {
-        await e.reply(`未能在 Mys-plugin 中读取到${meta.cnName}角色列表，请检查面板资源是否完整。`)
+        await e.reply(`未能在已安装的数据源中读取到${meta.cnName}角色列表，请检查面板资源是否完整。`)
         return true
       }
 
@@ -257,6 +274,7 @@ export class GenshinRelife extends plugin {
 
     const payload = buildRenderPayload({
       game,
+      themeMode: cfg.theme,
       charData,
       chosenName,
       identities,
@@ -294,21 +312,31 @@ export class GenshinRelife extends plugin {
     return true
   }
 
+  async setTheme (e) {
+    if (!e.isMaster) return false
+    const isDark = /(暗色|深色|dark)$/i.test(e.msg.trim())
+    const next = setConfig({ theme: isDark ? 'dark' : 'vibrant' })
+    await e.reply(`已切换转生卡片主题为：${next.theme === 'dark' ? '暗夜流光（dark）' : '流光幻彩（vibrant）'}`)
+    return true
+  }
+
   async viewConfig (e) {
     if (!e.isMaster) return false
     const cfg = getConfig()
     const desc = cfg.relifeCD === 0 ? '无冷却' : `${cfg.relifeCD} 分钟（各游戏独立计算）`
+    const themeLabel = cfg.theme === 'dark' ? '暗夜流光（dark）' : '流光幻彩（vibrant）'
     const sources = await detectDataSources()
     const fmt = list => list.length ? list.join(' → ') : '未检测到可用插件'
     await e.reply(
       `当前转生冷却时间：${desc}\n` +
+      `当前卡片主题：${themeLabel}\n` +
       `数据源模式：${cfg.dataSource}\n` +
       `已检测到数据源：\n` +
       `- 原神：${fmt(sources.gs)}\n` +
       `- 星铁：${fmt(sources.sr)}\n` +
       `- 绝区零：${fmt(sources.zzz)}\n` +
       '支持指令：#转生（原神）/ #星铁转生 / #绝区零转生\n' +
-      '修改冷却：#转生间隔 120（设为 0 关闭冷却）'
+      '修改设置：#转生间隔 120 | #转生主题 亮色/暗色'
     )
     return true
   }

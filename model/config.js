@@ -12,6 +12,7 @@ const defConfigPath = path.join(pluginRoot, 'defSet', 'config.yaml')
 const userConfigDir = path.join(pluginRoot, 'config')
 const userConfigPath = path.join(userConfigDir, 'config.yaml')
 const VALID_SOURCES = new Set(['auto', 'separate', 'mys'])
+const VALID_THEMES = new Set(['vibrant', 'dark'])
 
 function readYamlSafe (filePath) {
   if (!fs.existsSync(filePath)) return {}
@@ -28,7 +29,8 @@ function normalizeConfig (raw = {}) {
   const cd = Number(raw.relifeCD)
   const relifeCD = Number.isFinite(cd) && cd >= 0 ? Math.min(1440, Math.floor(cd)) : 120
   const dataSource = VALID_SOURCES.has(raw.dataSource) ? raw.dataSource : 'auto'
-  return { ...raw, relifeCD, dataSource }
+  const theme = VALID_THEMES.has(raw.theme) ? raw.theme : 'vibrant'
+  return { ...raw, relifeCD, dataSource, theme }
 }
 
 export function getConfig () {

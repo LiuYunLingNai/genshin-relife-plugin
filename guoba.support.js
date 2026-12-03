@@ -12,7 +12,7 @@ export function supportGuoba () {
       isV2: false,
       description: '独立转生插件，支持原神、崩坏：星穹铁道、绝区零角色随机转生，自动兼容 Mys-plugin、miao-plugin、ZZZ-Plugin',
       icon: 'mdi:sparkles',
-      iconColor: '#389078'
+      iconColor: '#E84A36'
     },
     configInfo: {
       schemas: [
@@ -26,6 +26,19 @@ export function supportGuoba () {
             min: 0,
             max: 1440,
             placeholder: '默认 120 分钟'
+          }
+        },
+        {
+          field: 'theme',
+          label: '卡片主题风格',
+          bottomHelpMessage: 'vibrant：流光幻彩亮色风（默认推荐）；dark：暗夜流光深色风',
+          component: 'Select',
+          required: true,
+          componentProps: {
+            options: [
+              { label: '流光幻彩（明亮华丽，默认）', value: 'vibrant' },
+              { label: '暗夜流光（深色磨砂）', value: 'dark' }
+            ]
           }
         },
         {
@@ -49,6 +62,7 @@ export function supportGuoba () {
       setConfigData (data, { Result }) {
         setConfig({
           relifeCD: data.relifeCD,
+          theme: data.theme,
           dataSource: data.dataSource
         })
         return Result.ok({}, '保存成功~')

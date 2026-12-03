@@ -10,43 +10,75 @@
 
 <body>
   <div
-    class="card card-{{game}}"
+    class="card card-{{game}} theme-{{themeMode}}"
     id="container"
     style="
+      --c1: {{theme.c1}};
+      --c2: {{theme.c2}};
+      --c3: {{theme.c3}};
+      --ink: {{theme.ink}};
+      --tagBg: {{theme.tagBg}};
+      --ribbon: {{theme.ribbon}};
+      --mesh: {{theme.mesh}};
       --accent: {{theme.accent}};
       --soft: {{theme.soft}};
       --glow: {{theme.glow}};
       --tint: {{theme.tint}};
     "
   >
-    <!-- 背景层：柔焦底图 + 氛围光 + 游戏专属纹理 -->
+    <!-- 背景层：柔焦底图 + 多彩渐层 / 全息珠光 -->
     <div class="bg-card" style="background-image: url('{{cardUrl}}')"></div>
-    <div class="bg-scrim"></div>
-    <div class="bg-texture"></div>
-    <div class="bg-glow"></div>
+    <div class="bg-mesh"></div>
+    <div class="holo-sheen"></div>
+    <div class="bg-watermark">{{watermark}}</div>
 
-    <!-- 右侧角色立绘 -->
+    <!-- 装饰魔法阵、菱形几何光环与星芒粒子 -->
+    <svg class="ornaments-svg" viewBox="0 0 1600 800" fill="none">
+      <circle cx="1150" cy="400" r="360" stroke="var(--orn-ring)" stroke-width="1.6" />
+      <circle cx="1150" cy="400" r="324" stroke="var(--orn-dash)" stroke-width="1.5" stroke-dasharray="10 12" />
+      <circle cx="1150" cy="400" r="240" stroke="var(--orn-accent)" stroke-opacity="0.34" stroke-width="1.6" />
+      <rect x="930" y="180" width="440" height="440" transform="rotate(45 1150 400)" stroke="var(--orn-dash)" stroke-width="1.3" />
+      <path d="M710 92 L716 110 L734 116 L716 122 L710 140 L704 122 L686 116 L704 110 Z" fill="var(--orn-star)" />
+      <path d="M775 162 L778 172 L788 175 L778 178 L775 188 L772 178 L762 175 L772 172 Z" fill="var(--orn-accent)" fill-opacity="0.7" />
+      <path d="M845 674 L851 692 L869 698 L851 704 L845 722 L839 704 L821 698 L839 692 Z" fill="var(--orn-star)" />
+      <path d="M1480 126 L1485 140 L1499 145 L1485 150 L1480 164 L1475 150 L1461 145 L1475 140 Z" fill="var(--orn-star)" />
+      <circle cx="660" cy="176" r="6" fill="var(--orn-star)" fill-opacity="0.8" />
+      <circle cx="740" cy="236" r="4" fill="var(--orn-accent)" fill-opacity="0.65" />
+      <circle cx="805" cy="614" r="8" fill="var(--orn-star)" fill-opacity="0.6" />
+      <circle cx="1445" cy="208" r="5" fill="var(--orn-star)" fill-opacity="0.8" />
+      <circle cx="1512" cy="642" r="7" fill="var(--orn-star)" fill-opacity="0.65" />
+    </svg>
+
+    <!-- 右侧角色立绘舞台 -->
     <div class="character-stage">
       <img class="character-splash" src="{{splashUrl}}" />
     </div>
 
-    <!-- 左侧阅读护底渐变，保证超宽立绘不干扰文字 -->
-    <div class="left-vignette"></div>
+    <!-- 左侧护底渐层 -->
+    <div class="left-glow-guard"></div>
 
-    <!-- 精致内框装饰 -->
-    <div class="inner-frame">
-      <span class="corner tl"></span>
-      <span class="corner tr"></span>
-      <span class="corner bl"></span>
-      <span class="corner br"></span>
-    </div>
+    <!-- 双层花纹外框与四角菱饰 -->
+    <svg class="frame-svg" viewBox="0 0 1600 800" fill="none">
+      <rect x="18" y="18" width="1564" height="764" rx="20" stroke="var(--frame-outer)" stroke-width="2" />
+      <rect x="27" y="27" width="1546" height="746" rx="14" stroke="var(--frame-inner)" stroke-opacity="0.38" stroke-width="1" />
+      <path d="M18 62 L18 38 Q18 18 38 18 L62 18" stroke="var(--frame-c1)" stroke-width="3.5" stroke-linecap="round" />
+      <path d="M1538 18 L1562 18 Q1582 18 1582 38 L1582 62" stroke="var(--frame-c2)" stroke-width="3.5" stroke-linecap="round" />
+      <path d="M18 738 L18 762 Q18 782 38 782 L62 782" stroke="var(--frame-c2)" stroke-width="3.5" stroke-linecap="round" />
+      <path d="M1538 782 L1562 782 Q1582 782 1582 762 L1582 738" stroke="var(--frame-c1)" stroke-width="3.5" stroke-linecap="round" />
+      <rect x="31" y="31" width="8" height="8" transform="rotate(45 35 35)" fill="var(--frame-c1)" />
+      <rect x="1561" y="31" width="8" height="8" transform="rotate(45 1565 35)" fill="var(--frame-c2)" />
+      <rect x="31" y="761" width="8" height="8" transform="rotate(45 35 765)" fill="var(--frame-c2)" />
+      <rect x="1561" y="761" width="8" height="8" transform="rotate(45 1565 765)" fill="var(--frame-c1)" />
+    </svg>
 
-    <!-- 左侧主体信息栏 -->
+    <!-- 左侧主体排版区（大字号，聊天气泡缩略图即可清晰阅读） -->
     <div class="content">
       <!-- 顶部用户胶囊 -->
       <div class="user-pill">
         {{if userIcon}}
-        <img class="user-avatar" src="{{userIcon}}" />
+        <div class="user-avatar-wrap">
+          <img class="user-avatar" src="{{userIcon}}" />
+        </div>
         {{/if}}
         <div class="user-meta">
           <div class="user-name">{{nickname}}</div>
@@ -56,8 +88,8 @@
 
       <!-- 核心转生结果 -->
       <div class="hero">
-        <div class="eyebrow">
-          <span class="eyebrow-dot"></span>
+        <div class="eyebrow-badge">
+          <span class="eyebrow-star">✦</span>
           <span>恭喜你转生成了</span>
           <span class="eyebrow-en">{{eyebrowEn}}</span>
         </div>
@@ -68,11 +100,11 @@
           {{else}}
           <span class="stars">{{stars}}</span>
           {{/if}}
-          <span class="title-text">{{subtitle}}</span>
+          <span class="title-pill">{{subtitle}}</span>
         </div>
       </div>
 
-      <!-- 属性标签栏 -->
+      <!-- 缤纷属性标签栏 -->
       <div class="tags">
         {{each tags tag}}
         <div class="tag{{if tag.primary}} tag-elem{{/if}}">
@@ -82,20 +114,13 @@
         {{/each}}
       </div>
 
-      <!-- 细分割线 -->
-      <div class="divider">
-        <span class="divider-line"></span>
-        <span class="divider-diamond"></span>
-        <span class="divider-line divider-line-short"></span>
-      </div>
-
-      <!-- 身份 / 档案玻璃卡片 -->
+      <!-- 人物身份 / 档案玻璃卡片 -->
       <div class="identity-box">
-        <div class="identity-label">{{descLabel}}</div>
-        <p class="identity-text{{if isExtraLongDesc}} identity-text-xl{{else if isLongDesc}} identity-text-long{{/if}}">{{descText}}</p>
+        <div class="identity-label">✦ {{descLabel}}</div>
+        <p class="identity-text {{descSizeClass}}">{{descText}}</p>
       </div>
 
-      <!-- 底部柔和落款 -->
+      <!-- 底部落款 -->
       <div class="footer">{{footer}}</div>
     </div>
   </div>

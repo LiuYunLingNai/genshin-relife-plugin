@@ -342,7 +342,7 @@ async function mysGetChar (provider, game, charName) {
     }
 
     if (char) {
-      const data = char.getData('name,title,elem,elemName,star,weaponTypeName,allegiance,desc')
+      const data = char.getData('name,title,elem,elemName,star,weapon,weaponTypeName,allegiance,desc')
       const detail = char.detail || {}
       const { cardUrl, splashUrl, faceUrl } = resolveMetaMedia(
         provider.resDir,
@@ -354,6 +354,7 @@ async function mysGetChar (provider, game, charName) {
       if (cardUrl && splashUrl) {
         const displayName = game === 'zzz' ? (detail.fullName || data.name || charName) : (data.name || charName)
         const displayElem = game === 'zzz' ? (detail.elementName || data.elemName || '') : (data.elemName || '')
+        const resolvedWeapon = data.weaponTypeName || (game === 'gs' ? normalizeGsWeapon(data.weapon || detail.weapon) : (data.weapon || detail.weapon || ''))
         return {
           game,
           provider: provider.name,
@@ -365,7 +366,7 @@ async function mysGetChar (provider, game, charName) {
           elemName: data.elemName || '',
           displayElem,
           star: Number(data.star) || 5,
-          weaponTypeName: data.weaponTypeName || '',
+          weaponTypeName: resolvedWeapon,
           allegiance: data.allegiance || '',
           desc: cleanDesc(data.desc || detail.desc || ''),
           cardUrl,
